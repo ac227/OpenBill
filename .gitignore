@@ -1,0 +1,9 @@
+.DS_Store
+
+# Native macOS app
+.build/
+macos/.build/
+macos/.swiftpm/
+vendor/
+build/
+*.dmg

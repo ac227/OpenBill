@@ -1,0 +1,390 @@
+/* OpenBill English localization.
+   Keys are the Simplified Chinese source strings used in the UI.
+   %@ / %lld are filled by SwiftUI or AppLocalization.format. */
+
+/* MARK: Navigation & shared */
+
+"总览" = "Overview";
+"AI 记账" = "AI Bookkeeping";
+"流水" = "Transactions";
+"账户" = "Accounts";
+"预算" = "Budgets";
+"借贷" = "Debts";
+"周期" = "Recurring";
+"分类" = "Categories";
+"设置" = "Settings";
+"记一笔" = "New Entry";
+"记一笔…" = "New Entry…";
+"账本" = "Ledger";
+"刷新数据" = "Refresh Data";
+"打开数据目录" = "Open Data Folder";
+"基准币种" = "Base Currency";
+"收入" = "Income";
+"支出" = "Expense";
+"转账" = "Transfer";
+"待确认" = "Pending";
+"已入账" = "Confirmed";
+"金额" = "Amount";
+"币种" = "Currency";
+"日期" = "Date";
+"备注" = "Note";
+"类型" = "Type";
+"保存" = "Save";
+"取消" = "Cancel";
+"删除" = "Delete";
+"删除…" = "Delete…";
+"编辑" = "Edit";
+"可选" = "Optional";
+"显示" = "Show";
+"清空" = "Clear";
+"基准" = "Base";
+"已配置" = "Configured";
+"未配置" = "Not configured";
+"简体中文" = "Simplified Chinese";
+
+/* MARK: Startup */
+
+"正在启动本地账本…" = "Starting local ledger…";
+"账本启动失败" = "Failed to start ledger";
+"重试" = "Retry";
+"打开日志" = "Open Logs";
+
+/* MARK: Dashboard */
+
+"本月结余" = "This Month's Balance";
+"最近流水" = "Recent Transactions";
+"+ 记一笔" = "+ New Entry";
+"还没有流水，记下第一笔吧" = "No transactions yet. Record your first one.";
+"账户分布" = "Account Distribution";
+"暂无账户" = "No accounts";
+"支出分类" = "Expense Categories";
+"本月还没有支出" = "No expenses this month";
+"缺少 %@ → %@ 的汇率，相关流水暂未计入汇总。" = "Missing exchange rate from %@ to %@; affected transactions are not included in totals.";
+
+/* MARK: Accounts */
+
+"资金账户" = "Accounts";
+"余额由期初值和已确认流水自动计算" = "Balances are calculated from opening balances and confirmed transactions.";
+"新增账户" = "Add Account";
+"还没有账户，先添加一个" = "No accounts yet. Add one to get started.";
+"删除账户？" = "Delete account?";
+"只能删除没有流水和周期规则的账户；否则请先归档。" = "Only accounts without transactions or recurring rules can be deleted. Archive it instead.";
+"已归档" = "Archived";
+"编辑账户" = "Edit Account";
+"账户名称" = "Account Name";
+"例如：招商银行储蓄卡" = "e.g. Checking account";
+"账户类型" = "Account Type";
+"期初余额" = "Opening Balance";
+"颜色" = "Color";
+"归档此账户（不再出现在记账选项中）" = "Archive this account (hidden from entry options)";
+"现金" = "Cash";
+"银行卡" = "Bank Card";
+"电子钱包" = "E-Wallet";
+"U 卡" = "U Card";
+"虚拟卡" = "Virtual Card";
+"其他" = "Other";
+
+/* MARK: Budgets */
+
+"月度预算" = "Monthly Budgets";
+"按总额或支出分类控制本月开销" = "Track spending by total or category";
+"设置预算" = "Set Budget";
+"本月还没有预算，先设定一个上限" = "No budget this month. Set a limit to get started.";
+"删除预算" = "Delete budget";
+"已用 %@" = "Spent %@";
+"总预算" = "Overall Budget";
+"月份" = "Month";
+"预算金额" = "Budget Amount";
+
+/* MARK: Categories */
+
+"收支分类" = "Categories";
+"系统分类保留，自定义分类可按需维护" = "Built-in categories are kept; custom ones can be managed freely.";
+"新增分类" = "Add Category";
+"收入分类" = "Income Categories";
+"内置" = "Built-in";
+"分类名称" = "Category Name";
+"例如：咖啡" = "e.g. Coffee";
+"工资" = "Salary";
+"其他收入" = "Other Income";
+"餐饮" = "Dining";
+"交通" = "Transport";
+"购物" = "Shopping";
+"住房" = "Housing";
+"手续费与损耗" = "Fees & Losses";
+"其他支出" = "Other Expenses";
+"未分类" = "Uncategorized";
+
+/* MARK: Debts */
+
+"借入与借出" = "Loans";
+"跟踪应收、应付及还款进度" = "Track receivables, payables and repayments";
+"新增借贷" = "Add Loan";
+"还没有借贷记录" = "No loans yet";
+"删除这笔借贷？" = "Delete this loan?";
+"对应的还款记录也会一并删除。" = "Its repayment records will also be deleted.";
+"借出" = "Lent";
+"借入" = "Borrowed";
+"剩余" = "Remaining";
+"原额 %@ · 已还 %@" = "Original %@ · Repaid %@";
+"登记还款" = "Record Repayment";
+"到期 %@" = "Due %@";
+"对手方" = "Counterparty";
+"姓名或说明" = "Name or description";
+"发生日期" = "Date";
+"设置到期日" = "Set due date";
+"登记还款 · %@" = "Record Repayment · %@";
+"还款金额" = "Repayment Amount";
+"还款日期" = "Repayment Date";
+"剩余 %@" = "Remaining %@";
+
+/* MARK: Entry sheet */
+
+"转出金额 %@" = "Transfer Amount (%@)";
+"转出金额" = "Transfer Amount";
+"实际到账金额" = "Received Amount";
+"金额 %@" = "Amount (%@)";
+"实际到账金额 %@" = "Received Amount (%@)";
+"日期与时间" = "Date & Time";
+"参考汇率（选填）" = "Reference Rate (optional)";
+"手续费/损耗 %@" = "Fee / Loss (%@)";
+"用途、商家或说明" = "Purpose, merchant or note";
+"图片凭证" = "Receipt Image";
+"选择图片" = "Choose Image";
+"更换图片" = "Replace Image";
+"转入账户" = "Destination Account";
+"实际到账" = "Received Amount";
+"手续费/损耗" = "Fee / Loss";
+
+/* MARK: Transactions */
+
+"全部流水" = "All Transactions";
+"%@ 条" = "%@ items";
+"清除筛选" = "Clear Filters";
+"没有符合条件的流水" = "No matching transactions";
+"全部类型" = "All Types";
+"全部状态" = "All Statuses";
+"全部账户" = "All Accounts";
+"搜索备注、分类、账户" = "Search notes, categories, accounts";
+
+/* MARK: Recurring */
+
+"周期记账" = "Recurring Entries";
+"到期自动生成待确认流水，不会直接影响余额" = "Generates pending transactions when due; balances are not affected until confirmed.";
+"新增规则" = "Add Rule";
+"还没有周期规则" = "No recurring rules yet";
+"删除规则" = "Delete rule";
+"删除周期规则？" = "Delete recurring rule?";
+"已经生成的待确认流水不会被删除。" = "Pending transactions already generated will not be deleted.";
+"每天" = "Daily";
+"每周" = "Weekly";
+"每月" = "Monthly";
+"每季度" = "Quarterly";
+"每年" = "Yearly";
+"新增周期规则" = "Add Recurring Rule";
+"规则名称" = "Rule Name";
+"例如：房租" = "e.g. Rent";
+"频率" = "Frequency";
+"下次日期" = "Next Date";
+"%@ · 下次 %@ · %@" = "%@ · Next %@ · %@";
+
+/* MARK: AI bookkeeping */
+
+"AI 说明" = "AI Notes";
+"先配置 AI 端点" = "Configure an AI endpoint first";
+"填写 OpenAI 兼容的 Base URL、模型名和 API Key 后即可开始。账单内容只会发送到你配置的端点。" = "Enter an OpenAI-compatible Base URL, model and API key to start. Bill contents are only sent to the endpoint you configure.";
+"去设置" = "Open Settings";
+"松手即可加入账单" = "Release to add the bill";
+"把账单文件拖到这里" = "Drop bill files here";
+"支持 CSV / TXT、PDF、图片截图、Excel .xlsx；也可以点击选择文件" = "CSV / TXT, PDF, images and Excel .xlsx are supported. You can also click to choose files.";
+"已选择 %@ 个文件" = "Files selected: %@";
+"开始分析" = "Analyze";
+"AI 需要确认" = "AI needs your input";
+"%@ 个问题" = "Questions: %@";
+"回答后 AI 会继续整理；也可以留空，让它在结果里标注不确定项。" = "Answer and AI will continue; you can also leave blanks and it will flag uncertain items in the results.";
+"输入回答" = "Type an answer";
+"提交回答并继续" = "Submit Answers";
+"处理提示" = "Notes";
+"工具模式" = "Tool mode";
+"JSON 模式" = "JSON mode";
+"待入账流水" = "Transactions to Import";
+"已选择 %@ / %@ 条；有红色问题的行需要先补全。" = "Selected %@ of %@ rows; rows with red issues must be completed first.";
+"导入选中" = "Import Selected";
+"选择账户" = "Choose account";
+"转入：%@" = "To: %@";
+"无备注" = "No note";
+"编辑流水" = "Edit Transaction";
+"AI 提示" = "AI Notes";
+"正在提取文件内容…" = "Extracting file contents…";
+"正在请求 AI 分析…" = "Asking AI to analyze…";
+"正在根据回答继续分析…" = "Continuing with your answers…";
+"AI 没有识别出可导入的流水。可以换一个文件或补充说明后重试。" = "AI couldn't find any importable transactions. Try another file or add more details.";
+"已导入 %lld 条流水" = "Imported %lld transactions";
+"表格" = "Spreadsheet";
+"图片" = "Image";
+"文本" = "Text";
+"请先拖入或选择账单文件。" = "Drag in or choose a bill file first.";
+"一次最多分析 6 个文件。" = "You can analyze up to 6 files at once.";
+"%@ 超过 20MB，请先拆分或压缩。" = "%@ is larger than 20 MB. Split or compress it first.";
+"没有可导入的流水；请勾选至少一条并补全账户和金额。" = "No importable transactions. Select at least one and complete its account and amount.";
+"流水无效：%@" = "Invalid transaction: %@";
+
+/* MARK: Settings */
+
+"显示与货币" = "Display & Currency";
+"界面语言" = "Language";
+"仪表盘按基准币种汇总；账户余额始终按账户自身币种计算。" = "The dashboard totals in the base currency; account balances always use each account's own currency.";
+"汇率" = "Exchange Rates";
+"共 %@ 条记录" = "%@ records";
+"选择两种货币并填写 1 单位左侧货币兑换的右侧金额。报表按交易日前最近一条汇率折算；反向汇率也会自动使用。" = "Choose two currencies and enter how much 1 unit of the left currency is worth in the right currency. Reports use the latest rate on or before each transaction date; inverse rates are used automatically.";
+"交换两种货币" = "Swap currencies";
+"记录汇率" = "Add Rate";
+"本月缺少到 %@ 的汇率：" = "Missing rates to %@ this month:";
+"还没有汇率记录。添加后，外币流水会自动折算为 %@。" = "No exchange rates yet. Once added, foreign-currency transactions will be converted to %@.";
+"连接任意 OpenAI 兼容端点（/chat/completions）。账单会先在本地提取文字和图片，再发送到你填写的服务；API Key 只保存在本机数据目录（权限 0600）。" = "Connect any OpenAI-compatible endpoint (/chat/completions). Bills are extracted locally, then text and images are sent to the service you configure; the API key is stored only in the local data directory (0600).";
+"模型" = "Model";
+"模型名称" = "Model name";
+"发送原始图片与 PDF 页面（关闭后只发送本地提取的文字）" = "Send original images and PDF pages (when off, only locally extracted text is sent)";
+"当前 Base URL 使用远程 HTTP，API Key 和账单内容会以明文传输；建议改用 HTTPS。" = "This Base URL uses remote HTTP. The API key and bill contents will be transmitted in plain text; HTTPS is recommended.";
+"保存 AI 配置" = "Save AI Settings";
+"测试连接" = "Test Connection";
+"数据与备份" = "Data & Backup";
+"CSV 使用稳定的导出格式；备份是完整的 SQL 快照。启动时距上次备份超过 24 小时会自动备份，保留最近 7 份。" = "CSV uses a stable export format; backups are full SQL snapshots. A backup is created when the app starts if the last one is more than 24 hours old, keeping the latest 7.";
+"导出 CSV" = "Export CSV";
+"导入 CSV" = "Import CSV";
+"立即备份" = "Back Up Now";
+"恢复备份" = "Restore Backup";
+"打开备份目录" = "Open Backup Folder";
+"关于 OpenBill" = "About OpenBill";
+"版本 1.0 · 单用户本地账本" = "Version 1.0 · Single-user local ledger";
+"已导出到 %@" = "Exported to %@";
+"AI 配置已保存" = "AI settings saved";
+"连接成功：%@" = "Connected: %@";
+"设置已保存；基准币种已变更，请确认汇率" = "Settings saved. The base currency changed; please review exchange rates.";
+"设置已保存" = "Settings saved";
+"汇率已记录" = "Exchange rate added";
+"，跳过 %lld 行" = ", %lld skipped";
+"（第 %lld 行：%@）" = " (line %lld: %@)";
+"备份已保存：%@" = "Backup saved: %@";
+"已从 %@ 恢复" = "Restored from %@";
+"没有可导入的行（跳过 %lld 行）" = "No importable rows (%lld skipped).";
+
+/* MARK: Transaction detail */
+
+"到账 %@" = "Received %@";
+"汇率 %@" = "Rate %@";
+"另含手续费/损耗 %@（已计入支出）" = "Includes fee / loss %@ (counted as expense)";
+"转出账户" = "Source Account";
+"时间" = "Time";
+"备注" = "Note";
+"在 Finder 中显示" = "Show in Finder";
+"确认入账" = "Confirm";
+"确定删除这笔流水吗？" = "Delete this transaction?";
+"关联的手续费记录也会一并删除。" = "The linked fee record will also be deleted.";
+"删除后无法恢复。" = "This cannot be undone.";
+"收入详情" = "Income Details";
+"支出详情" = "Expense Details";
+"转账详情" = "Transfer Details";
+
+/* MARK: Currency picker */
+
+"搜索代码或名称，如 EUR / 欧元" = "Search code or name, e.g. EUR";
+"没有匹配的货币" = "No matching currency";
+
+/* MARK: Core errors */
+
+"找不到内置 PostgreSQL：%@" = "Bundled PostgreSQL not found: %@";
+"初始化数据库失败：%@" = "Failed to initialize the database: %@";
+"启动数据库失败：%@" = "Failed to start the database: %@";
+"数据库启动超时：%@" = "Database startup timed out: %@";
+"数据库未运行" = "The database is not running";
+"数据库凭据文件缺失，请从备份恢复或重新初始化数据目录" = "The database credentials file is missing. Restore from a backup or reinitialize the data directory.";
+"数据库尚未启动" = "The database has not started";
+"数据库迁移失败：%@" = "Database migration failed: %@";
+"该账户仍被 %lld 条流水引用，请先归档或迁移这些流水" = "This account is still used by %lld transactions. Archive it or move those transactions first.";
+"该账户仍被周期记账规则使用，请先修改或删除相关规则" = "This account is still used by recurring rules. Change or delete those rules first.";
+"该分类仍被流水或预算引用，无法删除" = "This category is still used by transactions or budgets and cannot be deleted.";
+"系统内置分类不能删除" = "Built-in categories cannot be deleted";
+"记录不存在" = "Record not found";
+"找不到“手续费与损耗”分类" = "The Fees & Losses category could not be found";
+"汇率必须大于 0" = "The exchange rate must be greater than 0";
+"请选择两种不同的货币" = "Choose two different currencies";
+"预算金额必须大于 0" = "The budget amount must be greater than 0";
+"金额必须大于 0" = "The amount must be greater than 0";
+"还款金额必须大于 0" = "The repayment amount must be greater than 0";
+"不支持的图片格式：%@" = "Unsupported image format: %@";
+"CSV 没有数据" = "The CSV contains no data";
+"CSV 不是有效的 UTF-8 文件" = "The CSV is not valid UTF-8";
+"CSV 引号不匹配" = "The CSV has unbalanced quotes";
+"这不是 OpenBill 生成的备份文件。" = "This is not an OpenBill backup file.";
+"备份文件没有可恢复的内容。" = "The backup contains nothing to restore.";
+"%@ 超过 20MB（%@MB），请先拆分或压缩。" = "%@ is larger than 20 MB (%@ MB). Split or compress it first.";
+"暂不支持 %@ 的文件类型。请使用 CSV、TXT、PDF、图片或 XLSX。" = "The file type of %@ is not supported. Use CSV, TXT, PDF, an image or XLSX.";
+"无法读取 %@，文件可能已损坏或编码不受支持。" = "Could not read %@. The file may be damaged or use an unsupported encoding.";
+"无法打开 PDF %@。" = "Could not open the PDF %@.";
+"无法读取 Excel 文件：%@" = "Could not read the Excel file: %@";
+"Excel 文件里没有可读取的工作表。" = "The Excel file has no readable worksheets.";
+
+/* MARK: AI errors, validation & warnings */
+
+"请先在设置中填写 Base URL、模型名和 API Key。" = "Enter the Base URL, model and API key in Settings first.";
+"Base URL 无效，请检查地址格式。" = "The Base URL is invalid. Check its format.";
+"AI 服务返回 %lld：%@" = "The AI service returned %lld: %@";
+"当前端点不支持工具调用，正在改用 JSON 模式。" = "This endpoint does not support tool calls. Switching to JSON mode.";
+"当前端点不支持图片输入，正在改用纯文本。" = "This endpoint does not support image input. Switching to plain text.";
+"AI 返回的内容无法解析：%@" = "Could not parse the AI response: %@";
+"无法连接 AI 服务：%@" = "Could not connect to the AI service: %@";
+"金额无效" = "Invalid amount";
+"缺少账户" = "Missing account";
+"缺少转入账户" = "Missing destination account";
+"到账金额无效" = "Invalid received amount";
+"当前端点不支持工具调用，已改用 JSON 模式。" = "This endpoint does not support tool calls. JSON mode was used instead.";
+"当前端点不支持图片输入，已改用纯文本。" = "This endpoint does not support image input. Plain text was used instead.";
+"连续多批没有返回可解析的流水，已停止分析。可以拆分文件或换用支持工具调用的模型。" = "Several batches returned no parseable transactions, so analysis stopped. Try splitting the file or using a model that supports tool calls.";
+"分析轮次达到上限，请审核已有结果。" = "The analysis round limit was reached. Review the results collected so far.";
+"已关闭图片发送，%@ 的页面图片未发送。" = "Image sending is off, so page images from %@ were not sent.";
+"当前设置不发送原始图片/PDF 页面。" = "The current settings do not send original images or PDF pages.";
+"图片较多，只发送前 12 张。" = "There are many images; only the first 12 were sent.";
+"未匹配到账户“%@”" = "No matching account for \"%@\"";
+"缺少分类" = "Missing category";
+"未匹配到分类“%@”" = "No matching category for \"%@\"";
+"未匹配到转入账户“%@”" = "No matching destination account for \"%@\"";
+"金额无法识别" = "Could not recognize the amount";
+"未识别日期，使用今天" = "Could not recognize the date; today was used";
+"金额超过 100 万，请确认" = "The amount is over 1,000,000; please confirm";
+"日期在未来，请确认" = "The date is in the future; please confirm";
+"识别置信度较低" = "Low recognition confidence";
+"疑似重复：%@" = "Possible duplicate: %@";
+"你是一个连接测试助手。" = "You are a connection test assistant.";
+"只回复两个字：正常" = "Reply with exactly one word: OK";
+"没有收到 HTTP 响应" = "No HTTP response was received";
+"服务返回了空内容" = "The service returned an empty response";
+"响应不是有效的 JSON" = "The response is not valid JSON";
+"系统阻止了明文 HTTP 连接。请改用 HTTPS，或使用 localhost / 局域网地址。" = "The system blocked a plain-text HTTP connection. Use HTTPS, or a localhost / LAN address.";
+"没有可分析的文件" = "No files to analyze";
+"模型没有返回 JSON" = "The model did not return JSON";
+"会话尚未开始" = "The session has not started";
+"AI 输出达到长度上限，结果可能不完整。" = "The AI output reached its length limit; results may be incomplete.";
+"正在整理流水（已提交 %lld 条）…" = "Organizing transactions (%lld submitted)…";
+"应用数据目录尚未准备好，无法保存 AI 配置。" = "The app data directory is not ready; AI settings cannot be saved.";
+"找不到内置迁移脚本目录" = "Bundled migration scripts not found";
+"无法创建套接字" = "Could not create a socket";
+"无法绑定临时端口" = "Could not bind a temporary port";
+"无法读取临时端口" = "Could not read the temporary port";
+"解压失败" = "Unzip failed";
+"postgres 进程已退出，日志：%@" = "The postgres process exited. Log: %@";
+"数据库没有开始监听，日志：%@" = "The database did not start listening. Log: %@";
+"%@，日志：%@" = "%@. Log: %@";
+"另一个 OpenBill 实例正在使用该数据目录（pid %lld）" = "Another OpenBill instance is using this data directory (pid %lld).";
+"无法运行 %@：%@" = "Could not run %@: %@";
+"列数不足（需要 %lld 列）" = "Not enough columns (%lld required)";
+"未知流水类型 %@" = "Unknown transaction type %@";
+"找不到账户 %@" = "Account not found: %@";
+"找不到转入账户 %@" = "Destination account not found: %@";
+"金额无效 %@" = "Invalid amount %@";
+"%@ 内容较长，只发送了前 %lld 和最后 %lld 个字符（共 %lld 字符）。" = "%@ is long; only the first %lld and last %lld of %lld characters were sent.";
+"%@ 的文本很少，已把页面渲染成图片发送。" = "%@ has little text, so its pages were rendered as images.";
+"PDF 共 %lld 页，只发送前 %lld 页图片。" = "The PDF has %lld pages; only the first %lld page images were sent.";
+"%@ 的本地文字识别失败，仍会尝试发送图片。" = "Local text recognition failed for %@; images will still be sent.";
+"%@ 没有识别出文字，将依赖模型的图片理解。" = "No text was recognized in %@; the model will interpret the images.";
+"未选择" = "Not selected";
