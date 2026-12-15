@@ -22,7 +22,7 @@ URL="https://repo1.maven.org/maven2/io/zonky/test/postgres/$ARTIFACT/$PG_VERSION
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "Downloading PostgreSQL $PG_VERSION…"
+echo "Downloading PostgreSQL ${PG_VERSION}..."
 curl -fL --retry 3 --max-time 600 -o "$TMP/postgres.jar" "$URL"
 
 mkdir -p "$TMP/extract"
