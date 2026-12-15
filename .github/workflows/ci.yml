@@ -5,9 +5,15 @@ on:
     branches: [ main ]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    runs-on: macos-latest
+    # Intel pool: GitHub's arm64 macOS runners are heavily capacity constrained,
+    # so use macos-15-intel to get a host reliably.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
