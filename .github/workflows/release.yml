@@ -6,7 +6,9 @@ on:
 
 jobs:
   release:
-    runs-on: macos-latest
+    # Intel pool: arm64 macOS runners are capacity constrained and time out.
+    # Full Xcode on the runner can cross-compile arm64 + x86_64.
+    runs-on: macos-15-intel
     permissions:
       contents: write
 
