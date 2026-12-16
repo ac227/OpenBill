@@ -191,7 +191,9 @@ public struct AIProposedTransaction: Identifiable, Sendable, Hashable {
     public var destinationAccountID: String?
     public var destinationAccountName: String
     public var destinationAmountText: String
+    public var destinationCurrency: String
     public var feeText: String
+    public var paymentMethod: String
     public var note: String
     public var sourceFile: String
     /// Bill-provided transaction/order number, used to avoid duplicates when
@@ -214,7 +216,9 @@ public struct AIProposedTransaction: Identifiable, Sendable, Hashable {
         destinationAccountID: String? = nil,
         destinationAccountName: String = "",
         destinationAmountText: String = "",
+        destinationCurrency: String = "",
         feeText: String = "0",
+        paymentMethod: String = "",
         note: String = "",
         sourceFile: String = "",
         externalID: String = "",
@@ -234,7 +238,9 @@ public struct AIProposedTransaction: Identifiable, Sendable, Hashable {
         self.destinationAccountID = destinationAccountID
         self.destinationAccountName = destinationAccountName
         self.destinationAmountText = destinationAmountText
+        self.destinationCurrency = destinationCurrency
         self.feeText = feeText
+        self.paymentMethod = paymentMethod
         self.note = note
         self.sourceFile = sourceFile
         self.externalID = externalID
@@ -262,9 +268,13 @@ public struct AIProposedTransaction: Identifiable, Sendable, Hashable {
             issues.append(AppLocalization.string("金额无效"))
             return issues
         }
-        if accountID.isEmpty { issues.append(AppLocalization.string("缺少账户")) }
+        if accountID.isEmpty,
+           accountName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            issues.append(AppLocalization.string("缺少账户"))
+        }
         if kind == .transfer {
-            if destinationAccountID == nil || destinationAccountID?.isEmpty == true {
+            let destinationName = destinationAccountName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if (destinationAccountID ?? "").isEmpty, destinationName.isEmpty {
                 issues.append(AppLocalization.string("缺少转入账户"))
             }
             if let destinationAmount, destinationAmount < 0 {

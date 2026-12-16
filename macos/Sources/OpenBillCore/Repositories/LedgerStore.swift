@@ -219,7 +219,8 @@ public final class LedgerStore: @unchecked Sendable {
                    t.occurred_at,
                    t.note,
                    COALESCE(t.receipt_path, '') AS receipt_path,
-                   COALESCE(t.linked_transaction_id::text, '') AS linked_transaction_id
+                   COALESCE(t.linked_transaction_id::text, '') AS linked_transaction_id,
+                   COALESCE(t.payment_method, '') AS payment_method
             FROM transactions t
             JOIN accounts a ON a.id = t.account_id
             LEFT JOIN accounts da ON da.id = t.destination_account_id
@@ -253,7 +254,8 @@ public final class LedgerStore: @unchecked Sendable {
                 occurredAt: try row.date("occurred_at"),
                 note: try row.string("note"),
                 receiptPath: Self.nilIfEmpty(try row.string("receipt_path")),
-                linkedTransactionID: Self.nilIfEmpty(try row.string("linked_transaction_id"))
+                linkedTransactionID: Self.nilIfEmpty(try row.string("linked_transaction_id")),
+                paymentMethod: try row.string("payment_method")
             )
         }
     }
@@ -289,11 +291,12 @@ public final class LedgerStore: @unchecked Sendable {
             INSERT INTO transactions(
                 kind, status, account_id, destination_account_id, category_id,
                 amount, destination_amount, currency, destination_currency,
-                exchange_rate, occurred_at, note, receipt_path
+                exchange_rate, occurred_at, note, receipt_path, payment_method
             ) VALUES (
                 \(input.kind.rawValue), \(input.status.rawValue), \(input.accountID)::uuid, \(destinationAccount)::uuid,
                 \(category)::uuid, \(input.amount), \(destinationAmount), \(input.currency.uppercased()),
-                \(destinationCurrency), \(exchangeRate), \(input.occurredAt), \(input.note), \(input.receiptPath)
+                \(destinationCurrency), \(exchangeRate), \(input.occurredAt), \(input.note), \(input.receiptPath),
+                \(input.paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines))
             )
             RETURNING id::text AS id
             """, logger: self.logger)
@@ -348,6 +351,14 @@ public final class LedgerStore: @unchecked Sendable {
 
     public func confirmTransaction(id: String) async throws {
         try await database.execute("UPDATE transactions SET status = 'confirmed' WHERE id = \(id)::uuid")
+    }
+
+    public func updateTransactionPaymentMethod(id: String, paymentMethod: String) async throws {
+        let trimmed = paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rows = try await database.query(
+            "UPDATE transactions SET payment_method = \(trimmed) WHERE id = \(id)::uuid RETURNING id::text AS id"
+        )
+        guard !rows.isEmpty else { throw LedgerError.notFound }
     }
 
     // MARK: - Dashboard
@@ -722,6 +733,7 @@ public final class LedgerStore: @unchecked Sendable {
         public var destinationCurrency: String
         public var occurredAt: Date
         public var note: String
+        public var paymentMethod: String
     }
 
     public func exportRows() async throws -> [TransactionExportRow] {
@@ -736,7 +748,8 @@ public final class LedgerStore: @unchecked Sendable {
                    t.currency,
                    COALESCE(t.destination_currency, '') AS destination_currency,
                    t.occurred_at,
-                   t.note
+                   t.note,
+                   COALESCE(t.payment_method, '') AS payment_method
             FROM transactions t
             JOIN accounts a ON a.id = t.account_id
             LEFT JOIN accounts da ON da.id = t.destination_account_id
@@ -755,7 +768,8 @@ public final class LedgerStore: @unchecked Sendable {
                 currency: try row.string("currency"),
                 destinationCurrency: try row.string("destination_currency"),
                 occurredAt: try row.date("occurred_at"),
-                note: try row.string("note")
+                note: try row.string("note"),
+                paymentMethod: try row.string("payment_method")
             )
         }
     }

@@ -157,7 +157,7 @@ public struct BackupService: Sendable {
                 "id", "kind", "status", "account_id", "destination_account_id", "category_id",
                 "amount", "destination_amount", "currency", "destination_currency", "exchange_rate",
                 "occurred_at", "note", "receipt_path", "linked_transaction_id", "recurring_rule_id",
-                "created_at"
+                "payment_method", "created_at"
             ]
         ),
         Table(

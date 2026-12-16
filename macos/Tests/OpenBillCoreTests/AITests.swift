@@ -532,10 +532,17 @@ struct AIAgentTests {
         #expect(parsed[0].accountID == "a1")
         #expect(parsed[0].categoryID == "c1")
         #expect(parsed[0].canImport)
-        #expect(!parsed[1].canImport)
-        #expect(parsed[1].blockingIssues.contains("缺少转入账户"))
-        #expect(!parsed[2].canImport)
-        #expect(parsed[2].blockingIssues.contains("缺少账户"))
+        #expect(parsed[1].canImport)
+        #expect(parsed[1].warnings.contains(where: { $0.contains("将新建转入账户") }))
+        #expect(parsed[2].canImport)
+        #expect(parsed[2].warnings.contains(where: { $0.contains("将新建账户") }))
+        let missingAccount = AIAgent.parseTransactions(
+            from: [["kind": "expense", "date": "2026-06-03", "amount": "10", "account": "", "category": "餐饮"]],
+            context: context,
+            defaultSource: "bill.csv"
+        )
+        #expect(missingAccount.first?.canImport == false)
+        #expect(missingAccount.first?.blockingIssues.contains("缺少账户") == true)
 
         let duplicated = AIAgent.parseTransactions(
             from: [["kind": "expense", "date": "2026-06-01", "amount": "12", "account": "微信零钱", "category": "餐饮", "note": "午饭"]],

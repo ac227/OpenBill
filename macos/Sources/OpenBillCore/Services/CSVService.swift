@@ -1,12 +1,10 @@
 import Foundation
 
-/// Export/import uses a stable column format, so files exported by earlier
-/// versions can be re-imported without changes.
 public enum CSVService {
     public static let header = [
         "kind", "status", "account", "destination_account", "category",
         "amount", "destination_amount", "currency", "destination_currency",
-        "occurred_at", "note"
+        "occurred_at", "note", "payment_method"
     ]
 
     public struct SkippedRow: Sendable, Equatable {
@@ -37,7 +35,8 @@ public enum CSVService {
                 row.currency,
                 row.destinationCurrency,
                 formatter.string(from: row.occurredAt),
-                row.note
+                row.note,
+                row.paymentMethod
             ]
             lines.append(fields.map(escape).joined(separator: ","))
         }
@@ -134,7 +133,8 @@ public enum CSVService {
                 currency: record[7],
                 destinationCurrency: record[8],
                 occurredAt: date,
-                note: record[10]
+                note: record[10],
+                paymentMethod: record.count > 11 ? record[11] : ""
             ))
         }
 

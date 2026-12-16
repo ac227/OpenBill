@@ -330,47 +330,166 @@ final class AIImportSession {
                 }
             }
 
-            let inputs: [NewTransaction] = selected.compactMap { proposal in
-                guard let amount = proposal.amount, amount > 0 else { return nil }
+            let activeAccounts = accounts.filter { !$0.archived }
+            var accountIDByName: [String: String] = [:]
+            var accountIDs = Set(activeAccounts.map(\.id))
+            var accountCurrencyByID: [String: String] = [:]
+            for account in activeAccounts {
+                accountIDByName[Self.nameKey(account.name)] = account.id
+                accountCurrencyByID[account.id] = account.currency
+            }
+            var categoryIDByKey: [String: String] = [:]
+            for category in categories {
+                categoryIDByKey[Self.categoryKey(name: category.name, kind: category.kind)] = category.id
+            }
+
+            func plannedAccountKey(id: String?, name: String) -> String? {
+                if let id, !id.isEmpty, accountIDs.contains(id) { return "id:\(id)" }
+                let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return nil }
+                let key = Self.nameKey(trimmed)
+                if let existing = accountIDByName[key] { return "id:\(existing)" }
+                return "name:\(key)"
+            }
+
+            func displayAccountName(id: String?, fallback: String) -> String {
+                if let id, let account = activeAccounts.first(where: { $0.id == id }) {
+                    return account.name
+                }
+                let trimmed = fallback.trimmingCharacters(in: .whitespacesAndNewlines)
+                return trimmed.isEmpty ? (id ?? "") : trimmed
+            }
+
+            // Validate every selected row before creating any accounts or categories,
+            // so an invalid transfer cannot leave newly created entities behind.
+            var plans: [(proposal: AIProposedTransaction, amount: Decimal)] = []
+            for proposal in selected {
+                guard let amount = proposal.amount, amount > 0 else {
+                    throw AIImportError.invalidProposal(AppLocalization.string("金额无效"))
+                }
+                guard let sourceKey = plannedAccountKey(
+                    id: proposal.accountID,
+                    name: proposal.accountName
+                ) else {
+                    throw AIImportError.invalidProposal(AppLocalization.string("缺少账户"))
+                }
                 if proposal.kind == .transfer {
-                    guard let destinationID = proposal.destinationAccountID,
-                          let destination = accounts.first(where: { $0.id == destinationID }) else {
-                        return nil
+                    guard let destinationKey = plannedAccountKey(
+                        id: proposal.destinationAccountID,
+                        name: proposal.destinationAccountName
+                    ) else {
+                        throw AIImportError.invalidProposal(AppLocalization.string("缺少转入账户"))
+                    }
+                    if sourceKey == destinationKey {
+                        let name = displayAccountName(id: proposal.accountID, fallback: proposal.accountName)
+                        throw AIImportError.invalidProposal(
+                            AppLocalization.format("转账的转出账户和转入账户相同：%@", name)
+                        )
+                    }
+                }
+                plans.append((proposal, amount))
+            }
+
+            func resolveAccountID(_ id: String?, name: String, currency: String) async throws -> String? {
+                if let id, !id.isEmpty, accountIDs.contains(id) { return id }
+                let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return nil }
+                let key = Self.nameKey(trimmed)
+                if let existing = accountIDByName[key] { return existing }
+                let normalizedCurrency = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                let accountCurrency = normalizedCurrency.isEmpty ? "CNY" : normalizedCurrency
+                let newID = try await store.createAccount(AccountDraft(
+                    name: trimmed,
+                    type: Self.inferredAccountType(from: trimmed),
+                    currency: accountCurrency
+                ))
+                accountIDByName[key] = newID
+                accountIDs.insert(newID)
+                accountCurrencyByID[newID] = accountCurrency
+                return newID
+            }
+
+            func resolveCategoryID(_ id: String?, name: String, kind: CategoryKind) async throws -> String? {
+                if let id, !id.isEmpty, categories.contains(where: { $0.id == id }) { return id }
+                let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return nil }
+                let key = Self.categoryKey(name: trimmed, kind: kind)
+                if let existing = categoryIDByKey[key] { return existing }
+                let newID = try await store.createCategory(name: trimmed, kind: kind)
+                categoryIDByKey[key] = newID
+                return newID
+            }
+
+            var inputs: [NewTransaction] = []
+            for (proposal, amount) in plans {
+                let paymentMethod = proposal.paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard let accountID = try await resolveAccountID(
+                    proposal.accountID,
+                    name: proposal.accountName,
+                    currency: proposal.currency
+                ) else {
+                    throw AIImportError.invalidProposal(AppLocalization.string("缺少账户"))
+                }
+
+                if proposal.kind == .transfer {
+                    let rawDestinationCurrency = proposal.destinationCurrency
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                        .uppercased()
+                    let destinationCurrency = rawDestinationCurrency.isEmpty
+                        ? proposal.currency.uppercased()
+                        : rawDestinationCurrency
+                    guard let destinationID = try await resolveAccountID(
+                        proposal.destinationAccountID,
+                        name: proposal.destinationAccountName,
+                        currency: destinationCurrency
+                    ), destinationID != accountID else {
+                        throw AIImportError.invalidProposal(AppLocalization.string("缺少转入账户"))
                     }
                     let destinationAmount = proposal.destinationAmount ?? amount
                     let rate = amount > 0 ? destinationAmount / amount : 0
-                    return NewTransaction(
+                    inputs.append(NewTransaction(
                         kind: .transfer,
                         status: .confirmed,
-                        accountID: proposal.accountID,
+                        accountID: accountID,
                         destinationAccountID: destinationID,
                         amount: amount,
                         destinationAmount: destinationAmount,
                         currency: proposal.currency,
-                        destinationCurrency: destination.currency,
+                        destinationCurrency: accountCurrencyByID[destinationID] ?? destinationCurrency,
                         exchangeRate: rate,
                         occurredAt: proposal.occurredAt,
                         note: proposal.note,
                         receiptPath: receiptPaths[proposal.sourceFile],
                         feeAmount: proposal.feeAmount,
-                        feeCategoryID: feeCategoryID
-                    )
+                        feeCategoryID: feeCategoryID,
+                        paymentMethod: paymentMethod
+                    ))
+                    continue
                 }
 
-                return NewTransaction(
+                let categoryKind: CategoryKind = proposal.kind == .income ? .income : .expense
+                let categoryID = try await resolveCategoryID(
+                    proposal.categoryID,
+                    name: proposal.categoryName,
+                    kind: categoryKind
+                )
+                inputs.append(NewTransaction(
                     kind: proposal.kind,
                     status: .confirmed,
-                    accountID: proposal.accountID,
-                    categoryID: proposal.categoryID,
+                    accountID: accountID,
+                    categoryID: categoryID,
                     amount: amount,
                     currency: proposal.currency,
                     occurredAt: proposal.occurredAt,
                     note: proposal.note,
-                    receiptPath: receiptPaths[proposal.sourceFile]
-                )
+                    receiptPath: receiptPaths[proposal.sourceFile],
+                    paymentMethod: paymentMethod
+                ))
             }
 
-            guard !inputs.isEmpty else { throw AIImportError.nothingSelected }
+            guard inputs.count == plans.count else {
+                throw AIImportError.invalidProposal(AppLocalization.string("部分流水未能生成"))
+            }
             let count = try await store.importTransactions(inputs)
 
             completionMessage = AppLocalization.format("已导入 %lld 条流水", count)
@@ -387,6 +506,26 @@ final class AIImportSession {
             errorMessage = error.localizedDescription
             throw error
         }
+    }
+
+    private static func nameKey(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    private static func categoryKey(name: String, kind: CategoryKind) -> String {
+        "\(kind.rawValue)|\(nameKey(name))"
+    }
+
+    private static func inferredAccountType(from name: String) -> AccountType {
+        if name.contains("现金") { return .cash }
+        if name.contains("微信") || name.contains("支付宝") || name.contains("零钱") || name.contains("钱包") {
+            return .ewallet
+        }
+        if name.contains("虚拟") { return .virtualCard }
+        if name.contains("U卡") || name.contains("U 卡") { return .uCard }
+        let bankKeywords = ["银行", "银行卡", "信用卡", "储蓄卡", "借记卡", "工资卡"]
+        if bankKeywords.contains(where: { name.contains($0) }) { return .bank }
+        return .other
     }
 
     private static func isImageExtension(_ ext: String) -> Bool {

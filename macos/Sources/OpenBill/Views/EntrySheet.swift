@@ -16,6 +16,7 @@ struct EntrySheet: View {
     @ViewState private var exchangeRateText = ""
     @ViewState private var feeText = "0"
     @ViewState private var occurredAt = Date()
+    @ViewState private var paymentMethod = ""
     @ViewState private var note = ""
     @ViewState private var receiptPath: String?
     @ViewState private var receiptPreview: NSImage?
@@ -143,6 +144,15 @@ struct EntrySheet: View {
                                 }
                                 Color.clear.frame(height: 1)
                             }
+                        }
+
+                        GridRow {
+                            field("支付方式") {
+                                TextField("如：微信、支付宝、银行卡（可留空）", text: $paymentMethod)
+                                    .textFieldStyle(.plain)
+                                    .fieldBackground()
+                            }
+                            Color.clear.frame(height: 1)
                         }
 
                         GridRow {
@@ -349,7 +359,8 @@ struct EntrySheet: View {
             occurredAt: occurredAt,
             note: note,
             receiptPath: receiptPath,
-            feeAmount: kind == .transfer ? feeAmount : 0
+            feeAmount: kind == .transfer ? feeAmount : 0,
+            paymentMethod: paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines)
         )
 
         do {
