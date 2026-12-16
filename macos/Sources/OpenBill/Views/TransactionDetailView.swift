@@ -11,6 +11,9 @@ struct TransactionDetailView: View {
     @ViewState private var busy = false
     @ViewState private var errorMessage: String?
     @ViewState private var confirmDelete = false
+    @ViewState private var paymentMethod = ""
+    @ViewState private var savedPaymentMethod = ""
+    @ViewState private var savingPaymentMethod = false
 
     private var linkedFee: TransactionItem? {
         guard let id = transaction.linkedTransactionID else { return nil }
@@ -106,6 +109,31 @@ struct TransactionDetailView: View {
                             infoRow("分类", AppLocalization.string(transaction.categoryName))
                         }
                         infoRow("时间", Format.dateTime(transaction.occurredAt))
+                        VStack(alignment: .leading, spacing: 8) {
+                            FieldLabel("支付方式")
+                            HStack(spacing: 8) {
+                                TextField("如：微信、支付宝、银行卡（可留空）", text: $paymentMethod)
+                                    .textFieldStyle(.plain)
+                                    .fieldBackground()
+                                if paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines) != savedPaymentMethod {
+                                    Button {
+                                        Task { await savePaymentMethod() }
+                                    } label: {
+                                        if savingPaymentMethod {
+                                            ProgressView().controlSize(.small)
+                                        } else {
+                                            Text("保存")
+                                        }
+                                    }
+                                    .buttonStyle(PrimaryButtonStyle())
+                                    .disabled(savingPaymentMethod)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 9)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(Color.white.opacity(0.05)).frame(height: 1)
+                        }
                         infoRow("备注", transaction.note.isEmpty ? "—" : transaction.note)
                     }
                     .padding(.horizontal, 4)
@@ -181,6 +209,10 @@ struct TransactionDetailView: View {
         } message: {
             Text(LocalizedStringKey(transaction.kind == .transfer ? "关联的手续费记录也会一并删除。" : "删除后无法恢复。"))
         }
+        .onAppear {
+            paymentMethod = transaction.paymentMethod
+            savedPaymentMethod = transaction.paymentMethod
+        }
     }
 
     private var title: String {
@@ -230,6 +262,20 @@ struct TransactionDetailView: View {
         do {
             try await state.deleteTransaction(transaction)
             dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func savePaymentMethod() async {
+        savingPaymentMethod = true
+        defer { savingPaymentMethod = false }
+        do {
+            let trimmed = paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines)
+            try await state.updatePaymentMethod(transaction, paymentMethod: trimmed)
+            paymentMethod = trimmed
+            savedPaymentMethod = trimmed
+            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }

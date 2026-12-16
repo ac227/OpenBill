@@ -29,7 +29,7 @@ struct BackupServiceTests {
 
             _ = try await fixture.store.createTransaction(NewTransaction(
                 kind: .expense, accountID: wallet.id, categoryID: food,
-                amount: 30, currency: "CNY", note: "带分号;的备注"
+                amount: 30, currency: "CNY", note: "带分号;的备注", paymentMethod: "微信"
             ))
             _ = try await fixture.store.createTransaction(NewTransaction(
                 kind: .transfer, accountID: wallet.id, destinationAccountID: card.id,
@@ -79,6 +79,7 @@ struct BackupServiceTests {
             let fee = try #require(afterTransactions.first { $0.id == transfer.linkedTransactionID })
             #expect(fee.linkedTransactionID == transfer.id)
             #expect(afterTransactions.contains { $0.note.contains("带分号;") })
+            #expect(afterTransactions.contains { $0.note.contains("带分号;") && $0.paymentMethod == "微信" })
         }
     }
 }

@@ -171,6 +171,7 @@ public struct TransactionItem: Identifiable, Sendable, Hashable {
     public var note: String
     public var receiptPath: String?
     public var linkedTransactionID: String?
+    public var paymentMethod: String
 
     public init(
         id: String,
@@ -190,7 +191,8 @@ public struct TransactionItem: Identifiable, Sendable, Hashable {
         occurredAt: Date,
         note: String,
         receiptPath: String?,
-        linkedTransactionID: String?
+        linkedTransactionID: String?,
+        paymentMethod: String = ""
     ) {
         self.id = id
         self.kind = kind
@@ -210,6 +212,7 @@ public struct TransactionItem: Identifiable, Sendable, Hashable {
         self.note = note
         self.receiptPath = receiptPath
         self.linkedTransactionID = linkedTransactionID
+        self.paymentMethod = paymentMethod
     }
 }
 
@@ -251,6 +254,7 @@ public struct NewTransaction: Sendable {
     public var receiptPath: String?
     public var feeAmount: Decimal
     public var feeCategoryID: String?
+    public var paymentMethod: String
 
     public init(
         kind: TransactionKind,
@@ -267,7 +271,8 @@ public struct NewTransaction: Sendable {
         note: String = "",
         receiptPath: String? = nil,
         feeAmount: Decimal = 0,
-        feeCategoryID: String? = nil
+        feeCategoryID: String? = nil,
+        paymentMethod: String = ""
     ) {
         self.kind = kind
         self.status = status
@@ -284,6 +289,7 @@ public struct NewTransaction: Sendable {
         self.receiptPath = receiptPath
         self.feeAmount = feeAmount
         self.feeCategoryID = feeCategoryID
+        self.paymentMethod = paymentMethod
     }
 }
 

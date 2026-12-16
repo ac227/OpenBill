@@ -231,6 +231,12 @@ final class AppState {
         await refreshAll()
     }
 
+    func updatePaymentMethod(_ transaction: TransactionItem, paymentMethod: String) async throws {
+        guard let store else { throw DatabaseError.notStarted }
+        try await store.updateTransactionPaymentMethod(id: transaction.id, paymentMethod: paymentMethod)
+        await refreshAll()
+    }
+
     func createAccount(_ draft: AccountDraft) async throws {
         guard let store else { throw DatabaseError.notStarted }
         _ = try await store.createAccount(draft)
@@ -450,7 +456,7 @@ final class AppState {
             return
         }
         let context = AILedgerContext(
-            accounts: accounts,
+            accounts: accounts.filter { !$0.archived },
             categories: categories,
             baseCurrency: baseCurrency,
             locale: settings.locale,

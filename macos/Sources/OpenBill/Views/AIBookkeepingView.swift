@@ -460,7 +460,11 @@ private struct AIProposalRow: View {
             HStack(spacing: 8) {
                 Picker("", selection: $proposal.accountID) {
                     if proposal.accountID.isEmpty {
-                        Text("选择账户").tag("")
+                        if proposal.accountName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text("选择账户").tag("")
+                        } else {
+                            Text("新建：\(proposal.accountName)").tag("")
+                        }
                     }
                     ForEach(accounts.filter { !$0.archived }) { account in
                         Text("\(account.name) (\(account.currency))").tag(account.id)
@@ -474,7 +478,12 @@ private struct AIProposalRow: View {
 
                 if proposal.kind != .transfer {
                     Picker("", selection: categoryBinding) {
-                        Text("未分类").tag("")
+                        if proposal.categoryID == nil,
+                           !proposal.categoryName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text("新建：\(proposal.categoryName)").tag("")
+                        } else {
+                            Text("未分类").tag("")
+                        }
                         ForEach(availableCategories) { category in
                             Text(LocalizedStringKey(category.name)).tag(category.id)
                         }
@@ -491,6 +500,13 @@ private struct AIProposalRow: View {
                     Text(AppLocalization.format("转入：%@", proposal.destinationAccountName.isEmpty ? AppLocalization.string("未选择") : proposal.destinationAccountName))
                         .font(.system(size: 11))
                         .foregroundStyle(Palette.secondaryText)
+                }
+
+                if !proposal.paymentMethod.isEmpty {
+                    Text(proposal.paymentMethod)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(Palette.tertiaryText)
+                        .lineLimit(1)
                 }
 
                 Text(LocalizedStringKey(proposal.note.isEmpty ? "无备注" : proposal.note))
@@ -547,10 +563,15 @@ struct AIProposalEditor: View {
     @ViewState private var amountText = ""
     @ViewState private var currency = "CNY"
     @ViewState private var accountID = ""
+    @ViewState private var newAccountName = ""
     @ViewState private var categoryID = ""
+    @ViewState private var newCategoryName = ""
     @ViewState private var destinationAccountID = ""
+    @ViewState private var newDestinationAccountName = ""
     @ViewState private var destinationAmountText = ""
+    @ViewState private var destinationCurrency = ""
     @ViewState private var feeText = "0"
+    @ViewState private var paymentMethod = ""
     @ViewState private var note = ""
     @ViewState private var warnings: [String] = []
 
@@ -569,10 +590,19 @@ struct AIProposalEditor: View {
         _amountText = ViewState(initialValue: proposal.amountText)
         _currency = ViewState(initialValue: proposal.currency)
         _accountID = ViewState(initialValue: proposal.accountID)
+        _newAccountName = ViewState(initialValue: proposal.accountID.isEmpty ? proposal.accountName : "")
         _categoryID = ViewState(initialValue: proposal.categoryID ?? "")
+        _newCategoryName = ViewState(initialValue: (proposal.categoryID ?? "").isEmpty ? proposal.categoryName : "")
         _destinationAccountID = ViewState(initialValue: proposal.destinationAccountID ?? "")
+        _newDestinationAccountName = ViewState(
+            initialValue: (proposal.destinationAccountID ?? "").isEmpty ? proposal.destinationAccountName : ""
+        )
         _destinationAmountText = ViewState(initialValue: proposal.destinationAmountText)
+        _destinationCurrency = ViewState(
+            initialValue: proposal.destinationCurrency.isEmpty ? proposal.currency : proposal.destinationCurrency
+        )
         _feeText = ViewState(initialValue: proposal.feeText)
+        _paymentMethod = ViewState(initialValue: proposal.paymentMethod)
         _note = ViewState(initialValue: proposal.note)
         _warnings = ViewState(initialValue: proposal.warnings)
     }
@@ -629,33 +659,72 @@ struct AIProposalEditor: View {
                         }
                         GridRow {
                             field("账户") {
-                                Picker("", selection: $accountID) {
-                                    Text("选择账户").tag("")
-                                    ForEach(accounts.filter { !$0.archived }) { account in
-                                        Text("\(account.name) (\(account.currency))").tag(account.id)
-                                    }
-                                }
-                                .labelsHidden()
-                            }
-                            if kind == .transfer {
-                                field("转入账户") {
-                                    Picker("", selection: $destinationAccountID) {
-                                        Text("选择账户").tag("")
-                                        ForEach(accounts.filter { !$0.archived && $0.id != accountID }) { account in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Picker("", selection: $accountID) {
+                                        Text("选择已有账户").tag("")
+                                        ForEach(accounts.filter { !$0.archived }) { account in
                                             Text("\(account.name) (\(account.currency))").tag(account.id)
                                         }
                                     }
                                     .labelsHidden()
+                                    .onChange(of: accountID) { _, id in
+                                        if !id.isEmpty { newAccountName = "" }
+                                    }
+                                    TextField("或输入新账户名称（自动添加）", text: $newAccountName)
+                                        .textFieldStyle(.plain)
+                                        .fieldBackground()
+                                        .onChange(of: newAccountName) { _, name in
+                                            if !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                                accountID = ""
+                                            }
+                                        }
+                                }
+                            }
+                            if kind == .transfer {
+                                field("转入账户") {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Picker("", selection: $destinationAccountID) {
+                                            Text("选择已有账户").tag("")
+                                            ForEach(accounts.filter { !$0.archived && $0.id != accountID }) { account in
+                                                Text("\(account.name) (\(account.currency))").tag(account.id)
+                                            }
+                                        }
+                                        .labelsHidden()
+                                        .onChange(of: destinationAccountID) { _, id in
+                                            if !id.isEmpty { newDestinationAccountName = "" }
+                                        }
+                                        TextField("或输入新账户名称（自动添加）", text: $newDestinationAccountName)
+                                            .textFieldStyle(.plain)
+                                            .fieldBackground()
+                                            .onChange(of: newDestinationAccountName) { _, name in
+                                                if !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                                    destinationAccountID = ""
+                                                }
+                                            }
+                                    }
                                 }
                             } else {
                                 field("分类") {
-                                    Picker("", selection: $categoryID) {
-                                        Text("未分类").tag("")
-                                        ForEach(availableCategories) { category in
-                                            Text(LocalizedStringKey(category.name)).tag(category.id)
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Picker("", selection: $categoryID) {
+                                            Text("未分类").tag("")
+                                            ForEach(availableCategories) { category in
+                                                Text(LocalizedStringKey(category.name)).tag(category.id)
+                                            }
                                         }
+                                        .labelsHidden()
+                                        .onChange(of: categoryID) { _, id in
+                                            if !id.isEmpty { newCategoryName = "" }
+                                        }
+                                        TextField("或输入新分类名称（自动添加）", text: $newCategoryName)
+                                            .textFieldStyle(.plain)
+                                            .fieldBackground()
+                                            .onChange(of: newCategoryName) { _, name in
+                                                if !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                                    categoryID = ""
+                                                }
+                                            }
                                     }
-                                    .labelsHidden()
                                 }
                             }
                         }
@@ -666,11 +735,23 @@ struct AIProposalEditor: View {
                                         .textFieldStyle(.plain)
                                         .fieldBackground()
                                 }
+                                field("转入币种") {
+                                    CurrencyPicker(code: $destinationCurrency)
+                                }
+                            }
+                            GridRow {
                                 field("手续费/损耗") {
                                     TextField("0", text: $feeText)
                                         .textFieldStyle(.plain)
                                         .fieldBackground()
                                 }
+                            }
+                        }
+                        GridRow {
+                            field("支付方式") {
+                                TextField("如：微信、支付宝、银行卡（可留空）", text: $paymentMethod)
+                                    .textFieldStyle(.plain)
+                                    .fieldBackground()
                             }
                         }
                         GridRow {
@@ -707,7 +788,7 @@ struct AIProposalEditor: View {
                 .padding(.bottom, 24)
             }
         }
-        .frame(width: 620, height: 480)
+        .frame(width: 620, height: 560)
         .background(AppBackground())
     }
 
@@ -725,15 +806,41 @@ struct AIProposalEditor: View {
         updated.amountText = amountText
         updated.currency = currency
         updated.accountID = accountID
-        updated.accountName = accounts.first { $0.id == accountID }?.name ?? updated.accountName
-        updated.categoryID = kind == .transfer ? nil : (categoryID.isEmpty ? nil : categoryID)
-        updated.categoryName = kind == .transfer
-            ? ""
-            : (categories.first { $0.id == categoryID }?.name ?? updated.categoryName)
-        updated.destinationAccountID = kind == .transfer ? (destinationAccountID.isEmpty ? nil : destinationAccountID) : nil
-        updated.destinationAccountName = accounts.first { $0.id == destinationAccountID }?.name ?? updated.destinationAccountName
+        if !accountID.isEmpty {
+            updated.accountName = accounts.first { $0.id == accountID }?.name ?? updated.accountName
+        } else {
+            updated.accountName = newAccountName.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let trimmedCategory = newCategoryName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if kind == .transfer {
+            updated.categoryID = nil
+            updated.categoryName = ""
+        } else if !categoryID.isEmpty {
+            updated.categoryID = categoryID
+            updated.categoryName = categories.first { $0.id == categoryID }?.name ?? updated.categoryName
+        } else {
+            updated.categoryID = nil
+            updated.categoryName = trimmedCategory
+        }
+        if kind == .transfer {
+            updated.destinationAccountID = destinationAccountID.isEmpty ? nil : destinationAccountID
+            if !destinationAccountID.isEmpty {
+                updated.destinationAccountName = accounts.first { $0.id == destinationAccountID }?.name
+                    ?? updated.destinationAccountName
+            } else {
+                updated.destinationAccountName = newDestinationAccountName
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        } else {
+            updated.destinationAccountID = nil
+            updated.destinationAccountName = ""
+        }
         updated.destinationAmountText = destinationAmountText
+        updated.destinationCurrency = kind == .transfer
+            ? destinationCurrency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            : ""
         updated.feeText = feeText
+        updated.paymentMethod = paymentMethod.trimmingCharacters(in: .whitespacesAndNewlines)
         updated.note = note
         updated.warnings = warnings
         onSave(updated)
