@@ -29,6 +29,8 @@ struct SettingsView: View {
     @ViewState private var aiStatus: String?
     @ViewState private var aiError: String?
 
+    @AppStorage(UpdatePreferences.enabledKey) private var checkForUpdatesEnabled = true
+
     private var base: String { state.baseCurrency }
 
     var body: some View {
@@ -346,12 +348,34 @@ struct SettingsView: View {
             }
 
             Panel {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("关于 OpenBill")
-                        .font(.system(size: 15, weight: .bold))
-                    Text("版本 1.0 · 单用户本地账本")
-                        .font(.system(size: 11))
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 12) {
+                        Text("关于 OpenBill")
+                            .font(.system(size: 15, weight: .bold))
+                        Spacer()
+                        Text("版本 \(AppState.appVersion) · 单用户本地账本")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Palette.secondaryText)
+                        Button {
+                            Task { await state.checkForUpdates(manual: true) }
+                        } label: {
+                            if state.checkingForUpdates {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Text("检查更新…")
+                            }
+                        }
+                        .buttonStyle(GhostButtonStyle())
+                        .disabled(state.checkingForUpdates)
+                    }
+                    Toggle("检查更新", isOn: $checkForUpdatesEnabled)
+                        .toggleStyle(.checkbox)
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(Palette.secondaryText)
+                    Text("开启后会在启动后自动检查 GitHub Releases 上的新版本，最多每 24 小时一次；关闭后不会发起任何网络请求。")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Palette.tertiaryText)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let root = state.paths?.root {
                         HStack(spacing: 8) {
                             Text(root.path)

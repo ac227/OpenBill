@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import OpenBillCore
@@ -78,6 +79,17 @@ final class AppState {
     var aiSession = AIImportSession()
     var aiTestMessage: String?
 
+    // Update checking
+    var updateInfo: UpdateInfo?
+    var checkingForUpdates = false
+    var isDownloadingUpdate = false
+    var updateDownloadMessage: String?
+    var updateDownloadError: String?
+    var upToDateMessage: String?
+
+    private let updateChecker: GitHubUpdateChecker = GitHubUpdateChecker()
+    private var updateTask: Task<Void, Never>?
+
     private(set) var paths: AppPaths?
     private(set) var manager: PostgresManager?
     private(set) var database: Database?
@@ -141,6 +153,7 @@ final class AppState {
             phase = .ready
             loadAIConfiguration()
             autoBackupIfNeeded()
+            scheduleAutomaticUpdateCheck()
             #if DEBUG
             applyDebugLaunchArguments()
             #endif
@@ -150,6 +163,8 @@ final class AppState {
     }
 
     func stop() {
+        updateTask?.cancel()
+        updateTask = nil
         manager?.stop()
         database = nil
         store = nil
@@ -493,6 +508,98 @@ final class AppState {
 
     func resetAISession() {
         aiSession.reset()
+    }
+
+    // MARK: - Updates
+
+    /// Marketing version of the running bundle, used for comparison.
+    static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+    }
+
+    /// Quiet startup check. It runs a few seconds after launch and then at
+    /// most once per 24 hours while the app stays open. The switch is read
+    /// again on every iteration, so turning it off stops all checks.
+    func scheduleAutomaticUpdateCheck() {
+        updateTask?.cancel()
+        updateTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.checkForUpdates(manual: false)
+                try? await Task.sleep(
+                    nanoseconds: UInt64(UpdatePreferences.automaticInterval * 1_000_000_000)
+                )
+            }
+        }
+    }
+
+    /// Checks GitHub Releases. Manual checks (the menu item and the settings
+    /// button) ignore both the switch and the 24-hour limit, and report that
+    /// the app is current. Any failure stays silent by design.
+    func checkForUpdates(manual: Bool) async {
+        if !manual {
+            guard UpdatePreferences.shouldCheckAutomatically() else { return }
+        }
+        guard !checkingForUpdates else { return }
+        checkingForUpdates = true
+        defer { checkingForUpdates = false }
+
+        let current = Self.appVersion
+        do {
+            let info = try await updateChecker.latestUpdate(currentVersion: current)
+            UpdatePreferences.recordCheck()
+            if let info {
+                updateDownloadMessage = nil
+                updateDownloadError = nil
+                updateInfo = info
+            } else if manual {
+                upToDateMessage = "当前已是最新版本（\(current)）。"
+            }
+        } catch {
+            // Offline, rate limited, no release, or a malformed response:
+            // record the attempt so we do not retry in a tight loop, but do
+            // not interrupt the user.
+            UpdatePreferences.recordCheck()
+        }
+    }
+
+    /// Downloads the release asset to Downloads and opens it. This replaces a
+    /// Sparkle-style silent install, which is unsafe for an ad-hoc signed app.
+    func downloadUpdate(_ info: UpdateInfo) async {
+        guard !isDownloadingUpdate else { return }
+        updateDownloadError = nil
+        updateDownloadMessage = nil
+
+        guard let url = info.downloadURL else {
+            if let page = info.releasePageURL {
+                NSWorkspace.shared.open(page)
+            }
+            return
+        }
+
+        isDownloadingUpdate = true
+        defer { isDownloadingUpdate = false }
+        do {
+            let (temporaryURL, _) = try await URLSession.shared.download(from: url)
+            let destination = Self.downloadDestination(for: url, version: info.newVersion)
+            let fileManager = FileManager.default
+            if fileManager.fileExists(atPath: destination.path) {
+                try fileManager.removeItem(at: destination)
+            }
+            try fileManager.moveItem(at: temporaryURL, to: destination)
+            updateDownloadMessage = "已下载到 \(destination.path)，正在打开…"
+            NSWorkspace.shared.open(destination)
+        } catch {
+            updateDownloadError = "下载失败：\(error.localizedDescription)"
+        }
+    }
+
+    private static func downloadDestination(for url: URL, version: String) -> URL {
+        let directory = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        let name = url.lastPathComponent.isEmpty ? "OpenBill-\(version).dmg" : url.lastPathComponent
+        return directory.appendingPathComponent(name)
     }
 
     // MARK: - Helpers

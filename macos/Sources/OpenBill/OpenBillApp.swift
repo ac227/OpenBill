@@ -21,6 +21,12 @@ struct OpenBillApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unifiedCompact)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("检查更新…") {
+                    Task { await state.checkForUpdates(manual: true) }
+                }
+                .disabled(state.checkingForUpdates)
+            }
             CommandGroup(replacing: .newItem) {
                 Button("记一笔…") {
                     state.showEntry = true

@@ -22,6 +22,18 @@ struct MainView: View {
             TransactionDetailView(transaction: transaction)
                 .environment(state)
         }
+        .sheet(item: $state.updateInfo) { info in
+            UpdateSheet(info: info)
+                .environment(state)
+        }
+        .alert("检查更新", isPresented: Binding(
+            get: { state.upToDateMessage != nil },
+            set: { if !$0 { state.upToDateMessage = nil } }
+        )) {
+            Button("好", role: .cancel) { state.upToDateMessage = nil }
+        } message: {
+            Text(state.upToDateMessage ?? "")
+        }
         .overlay(alignment: .top) {
             if let error = state.bannerError {
                 HStack(spacing: 10) {
